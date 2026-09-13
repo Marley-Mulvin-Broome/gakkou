@@ -1,0 +1,18 @@
+# State files (runtime progress data)
+state/*.json
+
+# Curriculum plans (user content)
+plan*.json
+
+# Hand-written curriculum docs (user content)
+state/cypher.md
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Workspaces (user assignment work)
+workspace/
+
+# Node modules (if any)
+node_modules/
