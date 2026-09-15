@@ -137,6 +137,13 @@ Lessons can be modified without editing plan.json by hand:
 - Move lessons to reorder
 - Export the current state back to a plan file
 
+### Assignments & front-matter
+
+Assignments are created with `python state/curriculum.py add-assignment --id <id> --title "..." --spec "..." [--triggers 1,2]` (also `assignments`, `assignment-start`, `assignment-complete [--score ...]`, `remove-assignment`).
+
+- Every assignment README authored by the agent MUST begin with a YAML front-matter block per `assignment-app-spec.md` §4.2 (`assignment_id`, `curriculum_id`, `title`, `status`, `trigger_lessons`, `score`, `created_at`, `completed_at`), followed by the markdown body. The `status` vocabulary is exactly the JSON's: `locked | available | in_progress | completed`.
+- When grading or marking assignments, keep the front-matter `status`/`score`/`completed_at` in sync with the CLI commands (`assignment-start`/`assignment-complete` update the JSON; mirror the same values in the README front-matter).
+
 ### Script reference
 | Command | Purpose |
 |---------|---------|

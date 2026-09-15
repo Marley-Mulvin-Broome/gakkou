@@ -9,6 +9,7 @@ import argparse
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -682,9 +683,11 @@ def cmd_complete(args):
         history_entry["anki_ids"] = args.anki_ids
     state["history"].append(history_entry)
 
-    _check_unlock_assignments(state)
+    unlocked = _check_unlock_assignments(state)
 
     _write_state(args.id, state)
+    for asgn in unlocked:
+        _sync_assignment_front_matter(state, asgn)
     msg = f"Completed Lesson {args.lesson}: {lesson['title']}"
     if args.score:
         msg += f" (score: {args.score})"
@@ -1117,8 +1120,10 @@ def cmd_list(args):
         cid = state.get("id", path.stem)
         name = state.get("name", "")
         lessons = state.get("lessons", [])
+        if "id" not in state:
+            continue
         total = len(lessons)
-        completed = sum(1 for l in lessons if l["status"] == "completed")
+        completed = sum(1 for l in lessons if l.get("status") == "completed")
         pct = f"{completed}/{total} ({completed * 100 // total}%)" if total else "0/0"
         updated = state.get("updated_at", "")[:10]
 
@@ -1378,6 +1383,87 @@ def cmd_workspace(args):
         print(f"  Use --create to create it.")
 
 
+def _yaml_str(value) -> str:
+    """Render a Python string as a safe double-quoted YAML scalar.
+
+    json.dumps escaping (quotes, backslashes, control chars) is a valid
+    subset of YAML double-quoted string syntax.
+    """
+    return json.dumps(str(value), ensure_ascii=False)
+
+
+def _assignment_front_matter(state: dict, assignment: dict) -> str:
+    """Render the YAML front-matter block for an assignment (spec §4.2).
+
+    Values are read from the assignment dict (the JSON source of truth),
+    so status/score/completed_at always mirror the state file.
+    """
+    triggers = assignment.get("trigger_lessons") or []
+    trigger_str = "[{}]".format(", ".join(str(t) for t in triggers))
+    score = assignment.get("score")
+    completed_at = assignment.get("completed_at")
+    created_at = assignment.get("created_at")
+    return (
+        "---\n"
+        f"assignment_id: {assignment['id']}\n"
+        f"curriculum_id: {state['id']}\n"
+        f"title: {_yaml_str(assignment['title'])}\n"
+        f"status: {assignment['status']}\n"
+        f"trigger_lessons: {trigger_str}\n"
+        f"score: {score if score is not None else 'null'}\n"
+        f"created_at: {_yaml_str(created_at) if created_at else 'null'}\n"
+        f"completed_at: {_yaml_str(completed_at) if completed_at else 'null'}\n"
+        "---\n"
+    )
+
+
+def _split_front_matter(text: str):
+    """Split a README into (front-matter block incl. delimiters, body).
+
+    The front-matter block is the text between the first two lines that
+    consist solely of '---'. Returns (None, text) if no such block exists.
+    """
+    lines = text.splitlines(keepends=True)
+    if not lines or lines[0].rstrip("\r\n") != "---":
+        return None, text
+    for i in range(1, len(lines)):
+        if lines[i].rstrip("\r\n") == "---":
+            return "".join(lines[: i + 1]), "".join(lines[i + 1 :])
+    return None, text
+
+
+def _sync_assignment_front_matter(state: dict, assignment: dict) -> bool:
+    """Rewrite ONLY the front-matter block of an assignment README.md.
+
+    The markdown body is preserved byte-for-byte. Tolerates a missing
+    README or a README without front-matter by skipping with a stderr
+    note (never raises, never appends content).
+    Returns True if the file was rewritten.
+    """
+    ws_path = assignment.get("workspace_path")
+    if not ws_path:
+        print(f"Warning: assignment {assignment.get('id')} has no workspace_path; skipping front-matter sync.", file=sys.stderr)
+        return False
+    readme_path = Path(ws_path) / "README.md"
+    if not readme_path.exists():
+        print(f"Warning: README not found at {readme_path}; skipping front-matter sync.", file=sys.stderr)
+        return False
+    try:
+        text = readme_path.read_text()
+    except OSError as e:
+        print(f"Warning: cannot read {readme_path} ({e}); skipping front-matter sync.", file=sys.stderr)
+        return False
+    existing, body = _split_front_matter(text)
+    if existing is None:
+        print(f"Warning: no front-matter block in {readme_path}; skipping front-matter sync.", file=sys.stderr)
+        return False
+    new_fm = _assignment_front_matter(state, assignment)
+    if new_fm == existing and not body:
+        return True
+    readme_path.write_text(new_fm + body)
+    return True
+
+
 def _find_assignment(state: dict, assignment_id: int) -> dict:
     for asgn in state.get("assignments", []):
         if asgn["id"] == assignment_id:
@@ -1429,25 +1515,28 @@ def cmd_add_assignment(args):
     ws_dir = WORKSPACE_ROOT / cid / f"assignment-{next_id}"
     ws_dir.mkdir(parents=True, exist_ok=True)
 
-    readme_path = ws_dir / "README.md"
-    with open(readme_path, "w") as f:
-        f.write(f"# Assignment {next_id}: {args.title}\n\n")
-        f.write(f"{args.spec}\n")
+    completed_lessons = {l["id"] for l in state["lessons"] if l["status"] == "completed"}
+    status = "locked"
+    if not trigger_ids or set(trigger_ids).issubset(completed_lessons):
+        status = "available"
 
     assignment = {
         "id": next_id,
         "title": args.title,
         "spec": args.spec,
-        "status": "locked",
+        "status": status,
         "trigger_lessons": trigger_ids,
         "workspace_path": str(ws_dir),
         "created_at": _now(),
         "completed_at": None,
     }
 
-    completed_lessons = {l["id"] for l in state["lessons"] if l["status"] == "completed"}
-    if not trigger_ids or set(trigger_ids).issubset(completed_lessons):
-        assignment["status"] = "available"
+    readme_path = ws_dir / "README.md"
+    with open(readme_path, "w") as f:
+        f.write(_assignment_front_matter(state, assignment))
+        f.write("\n")
+        f.write(f"# Assignment {next_id}: {args.title}\n\n")
+        f.write(f"{args.spec}\n")
 
     if "assignments" not in state:
         state["assignments"] = []
@@ -1568,6 +1657,7 @@ def cmd_assignment_start(args):
         }
     )
     _write_state(args.id, state)
+    _sync_assignment_front_matter(state, asgn)
     print(f"Started Assignment {args.assignment}: {asgn['title']}")
 
 
@@ -1589,6 +1679,7 @@ def cmd_assignment_complete(args):
     state["history"].append(history_entry)
 
     _write_state(args.id, state)
+    _sync_assignment_front_matter(state, asgn)
     msg = f"Completed Assignment {args.assignment}: {asgn['title']}"
     if args.score:
         msg += f" (score: {args.score})"
