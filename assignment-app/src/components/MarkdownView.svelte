@@ -12,6 +12,8 @@
 
 <style>
   .markdown-body {
+    color: #334155;
+
     :global(h1) {
       font-size: 1.5rem;
       line-height: 2rem;
@@ -91,12 +93,12 @@
     }
 
     :global(th) {
-      border: 1px solid;
+      border: 1px solid #e2e8f0;
       padding: 0.25rem 0.5rem;
     }
 
     :global(td) {
-      border: 1px solid;
+      border: 1px solid #e2e8f0;
       padding: 0.25rem 0.5rem;
     }
 
@@ -123,6 +125,38 @@
     :global(.katex-display) {
       overflow-x: auto;
       margin: 1.25rem 0;
+    }
+
+    :global(.dark) & {
+      color: #e2e8f0;
+
+      :global(code) {
+        background-color: #1e293b;
+        color: #e2e8f0;
+      }
+
+      :global(pre) {
+        background-color: #1e293b;
+        color: #e2e8f0;
+      }
+
+      :global(th),
+      :global(td) {
+        border-color: #334155;
+      }
+
+      :global(hr) {
+        border-color: #334155;
+      }
+
+      :global(blockquote) {
+        border-left-color: #475569;
+        color: #cbd5e1;
+      }
+
+      :global(a) {
+        color: #60a5fa;
+      }
     }
   }
 </style>

@@ -1,0 +1,11 @@
+@import 'tailwindcss';
+
+/* Tailwind v4 automatic source detection only scans files reachable from the
+ * core's cwd. App-contributed widgets and practice question-type components live
+ * OUTSIDE gakkou-core (in ../apps and ../practice relative to the repo root), so
+ * their utility classes are never generated unless we point Tailwind at them
+ * explicitly. Paths are relative to this file (gakkou-core/src/app.css). */
+@source '../../apps/**/*.{svelte,ts,js}';
+@source '../../practice/**/*.{svelte,ts,js}';
+
+@custom-variant dark (&:where(.dark, .dark *));

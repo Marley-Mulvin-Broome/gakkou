@@ -1,0 +1,13 @@
+{
+  "id": "calendar",
+  "name": "Calendar",
+  "version": "0.1.0",
+  "icon": "🗓️",
+  "default": false,
+  "entry": { "routes": "src/routes" },
+  "description": "Deadline schedule for each curriculum.",
+  "widgets": [
+    { "id": "calendar.month", "name": "Calendar (month)", "size": "medium", "component": "src/widgets/CalendarMonthWidget.svelte" },
+    { "id": "tasks.next", "name": "Next tasks", "size": "medium", "component": "src/widgets/TodoWidget.svelte" }
+  ]
+}

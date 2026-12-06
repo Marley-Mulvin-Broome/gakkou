@@ -36,4 +36,19 @@ export default async function globalSetup(): Promise<void> {
 
 	await runPython(['assignment-complete', '--id', 'math-intro', '--assignment', '1', '--score', '100/100']);
 	await runPython(['assignment-start', '--id', 'math-intro', '--assignment', '2']);
+
+	fs.writeFileSync(
+		path.join(FIXTURE, 'empty-fixture.json'),
+		JSON.stringify(
+			{
+				id: 'empty-fixture',
+				name: 'Empty Fixture Course',
+				lessons: [{ id: 1, title: 'L1', status: 'completed' }],
+				assignments: []
+			},
+			null,
+			2
+		),
+		'utf8'
+	);
 }

@@ -1,0 +1,43 @@
+{
+  "curriculum_id": "math1231-calculus",
+  "modules": [
+    {
+      "id": "partial-derivatives",
+      "title": "Partial Derivatives",
+      "order": 1,
+      "questionTypes": ["partial-derivative", "partial-derivative-value"],
+      "masteryThreshold": 3,
+      "questionsPerRun": 6
+    },
+    {
+      "id": "tangent-planes",
+      "title": "Tangent Planes & Error Estimates",
+      "order": 2,
+      "questionTypes": ["normal-vector", "error-estimate"],
+      "masteryThreshold": 3,
+      "questionsPerRun": 6
+    },
+    {
+      "id": "chain-rule",
+      "title": "Chain Rule Drill",
+      "order": 3,
+      "questionTypes": ["chain-rule"],
+      "masteryThreshold": 3,
+      "questionsPerRun": 5
+    },
+    {
+      "id": "milestone-1-revision",
+      "title": "Milestone 1 Revision",
+      "order": 4,
+      "questionTypes": [
+        "partial-derivative",
+        "partial-derivative-value",
+        "normal-vector",
+        "error-estimate",
+        "chain-rule"
+      ],
+      "masteryThreshold": 3,
+      "questionsPerRun": 8
+    }
+  ]
+}

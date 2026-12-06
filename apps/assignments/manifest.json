@@ -1,0 +1,9 @@
+{
+  "id": "assignments",
+  "name": "Assignments",
+  "version": "0.1.0",
+  "icon": "📝",
+  "default": true,
+  "entry": { "routes": "src/routes", "lib": "src/lib" },
+  "description": "Work through curriculum assignments."
+}

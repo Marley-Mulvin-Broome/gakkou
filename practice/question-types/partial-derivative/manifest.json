@@ -1,0 +1,10 @@
+{
+  "id": "partial-derivative",
+  "name": "Partial Derivative",
+  "version": "0.1.0",
+  "ui": "expression",
+  "component": {
+    "path": "component.svelte",
+    "scope": "input"
+  }
+}

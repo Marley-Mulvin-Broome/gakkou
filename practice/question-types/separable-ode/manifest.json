@@ -1,0 +1,6 @@
+{
+  "id": "separable-ode",
+  "name": "Separable ODE (IVP)",
+  "version": "0.1.0",
+  "ui": "multiple-choice"
+}

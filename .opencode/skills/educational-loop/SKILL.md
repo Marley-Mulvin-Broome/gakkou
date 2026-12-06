@@ -27,11 +27,17 @@ Introduce the topic with clear, simple explanations aimed at a middle school lev
 Pause and ask the user: *"Any questions so far?"* Let the user ask clarifying questions. Answer them conversationally. Do NOT proceed until the user signals readiness.
 
 ### Step 3: Knowledge Check
-Present 4-6 questions that test understanding of the material just taught. Mix formats:
+Present questions that test understanding of the material just taught. **4-6 is the default, not a cap.** Adjust the count to the topic and the user's preference:
+- **More questions (7-10)** for broad factual material, many discrete items, or exam-style coverage.
+- **Fewer questions (3-5)** for a single deep concept, a subtle distinction, or when the user wants a quick check.
+- If the user asks for more or fewer, follow their request.
+
+Mix formats:
 - True/false evaluations
 - Symbol-to-English translation (and vice versa)
 - Identifying the case that breaks a rule
 - Short reasoning questions
+- Applied/scenario questions
 
 Number the questions clearly (Q1, Q2, etc.).
 

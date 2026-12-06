@@ -1,0 +1,6 @@
+{
+  "id": "error-estimate",
+  "name": "Error Estimate",
+  "version": "0.1.0",
+  "ui": "numeric"
+}

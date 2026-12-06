@@ -1,0 +1,9 @@
+{
+  "id": "lesson-graph",
+  "name": "Lesson Graph",
+  "version": "0.1.0",
+  "icon": "🧭",
+  "default": false,
+  "entry": { "routes": "src/routes" },
+  "description": "Visual graph of a curriculum's lessons."
+}

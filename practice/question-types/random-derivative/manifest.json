@@ -1,0 +1,10 @@
+{
+  "id": "random-derivative",
+  "name": "Random Derivative",
+  "version": "0.1.0",
+  "ui": "expression",
+  "component": {
+    "path": "component.svelte",
+    "scope": "input"
+  }
+}

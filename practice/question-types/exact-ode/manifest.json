@@ -1,0 +1,6 @@
+{
+  "id": "exact-ode",
+  "name": "Exact ODE (select the exact one)",
+  "version": "0.1.0",
+  "ui": "multiple-choice"
+}

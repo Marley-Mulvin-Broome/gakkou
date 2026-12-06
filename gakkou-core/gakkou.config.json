@@ -1,0 +1,8 @@
+{
+	"widgets": [
+		{ "id": "calendar.month", "size": "medium" },
+		{ "id": "tasks.next", "size": "medium" },
+		{ "id": "practice", "size": "large" },
+		{ "id": "apps", "size": "large" }
+	]
+}

@@ -1,5 +1,9 @@
 # Gakkou
 
+> Developer docs live in [`docs/`](docs/) — start with the
+> [developer guide](docs/README.md), [creating an app](docs/creating-an-app.md),
+> and [creating a practice question type](docs/creating-a-practice-question-type.md).
+
 ## Start a curriculum
 
 ```

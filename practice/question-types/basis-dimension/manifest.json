@@ -1,0 +1,6 @@
+{
+  "id": "basis-dimension",
+  "name": "Basis & dimension from RREF",
+  "version": "0.1.0",
+  "ui": "multiple-choice"
+}

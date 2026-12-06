@@ -1,0 +1,6 @@
+{
+  "id": "dimension-count",
+  "name": "Dimension Count",
+  "version": "0.1.0",
+  "ui": "numeric"
+}

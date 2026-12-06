@@ -25,6 +25,11 @@ def _state_path(curriculum_id: str) -> Path:
     return STATE_DIR / f"{clean}.json"
 
 
+def _practice_path(curriculum_id: str) -> Path:
+    clean = str(curriculum_id).strip().lower().replace(" ", "_")
+    return STATE_DIR / f"{clean}.practice.json"
+
+
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -44,6 +49,44 @@ def _write_state(curriculum_id: str, data: dict) -> None:
     with open(path, "w") as f:
         json.dump(data, f, indent=2)
         f.write("\n")
+
+
+def _read_practice(curriculum_id: str) -> dict | None:
+    path = _practice_path(curriculum_id)
+    if not path.exists():
+        return None
+    with open(path) as f:
+        return json.load(f)
+
+
+def _write_practice(curriculum_id: str, data: dict) -> None:
+    path = _practice_path(curriculum_id)
+    with open(path, "w") as f:
+        json.dump(data, f, indent=2)
+        f.write("\n")
+
+
+def _module_mastery_threshold(curriculum_id: str, module_id: str) -> int:
+    """Read masteryThreshold from practice/<curriculum-id>/modules.json.
+
+    Falls back to the default of 3 if the modules.json (or the module entry)
+    is not found.
+    """
+    default = 3
+    modules_path = STATE_DIR.parent / "practice" / str(curriculum_id).strip().lower().replace(" ", "_") / "modules.json"
+    if not modules_path.exists():
+        return default
+    try:
+        with open(modules_path) as f:
+            modules = json.load(f)
+    except (OSError, json.JSONDecodeError):
+        return default
+    for module in modules.get("modules", []):
+        if module.get("id") == module_id:
+            threshold = module.get("masteryThreshold")
+            if isinstance(threshold, int) and threshold > 0:
+                return threshold
+    return default
 
 
 def _format_combines(combines_ids: list) -> str:
@@ -1686,6 +1729,115 @@ def cmd_assignment_complete(args):
     print(msg)
 
 
+def cmd_practice_status(args):
+    state = _read_state(args.id)
+    practice = _read_practice(args.id)
+    if practice is None:
+        print("No practice state")
+        return
+
+    print(f"Practice status: {state['name']} ({state['id']})")
+    modules = practice.get("modules", {})
+    if not modules:
+        print("  (no modules)")
+        return
+    for module_id in sorted(modules):
+        m = modules[module_id]
+        status = m.get("status", "not_started")
+        streak = m.get("streak", 0)
+        best = m.get("bestStreak", 0)
+        attempts = m.get("attempts", 0)
+        threshold = m.get("masteryThreshold", 3)
+        print(
+            f"  [{status}] {module_id} — "
+            f"streak {streak}/{threshold}, best {best}, attempts {attempts}"
+        )
+
+
+def cmd_practice_record(args):
+    state = _read_state(args.id)
+
+    try:
+        x_str, y_str = args.score.split("/", 1)
+        x = int(x_str.strip())
+        y = int(y_str.strip())
+    except ValueError:
+        print(
+            f"Error: invalid score '{args.score}'. Use the form X/Y (e.g. 5/5).",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    if y <= 0 or x < 0 or x > y:
+        print(
+            f"Error: invalid score '{args.score}'. Expected 0 <= X <= Y with Y > 0.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    practice = _read_practice(args.id)
+    if practice is None:
+        practice = {"curriculum_id": state["id"], "modules": {}}
+
+    modules = practice.setdefault("modules", {})
+    module = modules.get(args.module)
+    if module is None:
+        module = {
+            "status": "not_started",
+            "streak": 0,
+            "bestStreak": 0,
+            "attempts": 0,
+            "history": [],
+        }
+        modules[args.module] = module
+
+    threshold = _module_mastery_threshold(args.id, args.module)
+    module["masteryThreshold"] = threshold
+
+    perfect = x == y
+    current_status = module.get("status", "not_started")
+
+    if perfect:
+        module["streak"] = module.get("streak", 0) + 1
+        module["bestStreak"] = max(module.get("bestStreak", 0), module["streak"])
+        if module["streak"] >= threshold:
+            module["status"] = "mastered"
+        elif current_status != "mastered":
+            module["status"] = "practicing"
+    else:
+        module["streak"] = 0
+        if current_status != "mastered":
+            module["status"] = "practicing"
+
+    module["attempts"] = module.get("attempts", 0) + 1
+
+    history_entry = {"ts": _now(), "score": args.score}
+    if args.question_type:
+        history_entry["questionType"] = args.question_type
+    module.setdefault("history", []).append(history_entry)
+
+    _write_practice(args.id, practice)
+    print(
+        f"Recorded {args.module}: {args.score} "
+        f"(status: {module['status']}, streak: {module['streak']}, attempts: {module['attempts']})"
+    )
+
+
+def cmd_practice_reset(args):
+    _read_state(args.id)
+    practice = _read_practice(args.id)
+    if practice is None:
+        print(f"No practice state for curriculum '{args.id}'; nothing to reset.")
+        return
+
+    modules = practice.get("modules", {})
+    if args.module in modules:
+        del modules[args.module]
+        _write_practice(args.id, practice)
+        print(f"Reset practice state for module '{args.module}'.")
+    else:
+        print(f"Module '{args.module}' has no practice state.")
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Curriculum state manager for the educational-loop skill."
@@ -1823,6 +1975,19 @@ def main():
     p_asgn_complete.add_argument("--assignment", type=int, required=True)
     p_asgn_complete.add_argument("--score", help="Assignment score (e.g. 85/100)")
 
+    p_practice_status = sub.add_parser("practice-status", help="Show practice/mastery state for a curriculum")
+    p_practice_status.add_argument("--id", required=True)
+
+    p_practice_record = sub.add_parser("practice-record", help="Record a practice run result")
+    p_practice_record.add_argument("--id", required=True)
+    p_practice_record.add_argument("--module", required=True, help="Module ID")
+    p_practice_record.add_argument("--score", required=True, help="Score as X/Y (e.g. 5/5)")
+    p_practice_record.add_argument("--question-type", default=None, help="Question type ID")
+
+    p_practice_reset = sub.add_parser("practice-reset", help="Reset a module's practice state")
+    p_practice_reset.add_argument("--id", required=True)
+    p_practice_reset.add_argument("--module", required=True, help="Module ID")
+
     args = parser.parse_args()
 
     commands = {
@@ -1853,6 +2018,9 @@ def main():
         "assignments": cmd_assignments,
         "assignment-start": cmd_assignment_start,
         "assignment-complete": cmd_assignment_complete,
+        "practice-status": cmd_practice_status,
+        "practice-record": cmd_practice_record,
+        "practice-reset": cmd_practice_reset,
     }
     commands[args.command](args)
 

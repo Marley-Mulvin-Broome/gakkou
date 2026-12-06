@@ -1,0 +1,6 @@
+{
+  "id": "eigenvalue",
+  "name": "Eigenvalues of a characteristic polynomial",
+  "version": "0.1.0",
+  "ui": "multiple-choice"
+}
