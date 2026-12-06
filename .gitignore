@@ -1,18 +1,28 @@
-# State files (runtime progress data)
-state/*.json
+# Curriculum state and user content (everything in state/ except the CLI code)
+state/*
+!state/curriculum.py
+!state/migrate_frontmatter.py
 
-# Curriculum plans (user content)
+# Curriculum plans and hand-written notes
 plan*.json
 
-# Hand-written curriculum docs (user content)
-state/cypher.md
+# Curriculum-specific practice module configs
+# (question-type implementations under practice/question-types stay tracked)
+practice/*/modules.json
 
-# Python cache
-__pycache__/
-*.pyc
+# Course guides and reference material
+/*_guide.md
+docs/comp3121/
 
 # Workspaces (user assignment work)
 workspace/
+
+# E2E fixtures / caches
+.e2e-state/
+test-results/
+playwright-report/
+__pycache__/
+*.pyc
 
 # Node modules (if any)
 node_modules/
