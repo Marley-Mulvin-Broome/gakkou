@@ -12,7 +12,7 @@ curriculum state.
 | `apps/` | Add-on apps (each a manifest + SvelteKit route tree) |
 | `practice/` | Practice modules (`modules.json`) + question types (`module.js` + optional `.svelte`) |
 | `state/` | Source of truth: `curriculum.py` CLI + curriculum JSON + workspace files |
-| `docs/` | This guide + how-to docs |
+| `docs/` | This guide + how-to docs + the [course sharing plan](course-sharing.md) |
 | `app-system-spec.md` | The full technical specification |
 
 ## The two extension points
