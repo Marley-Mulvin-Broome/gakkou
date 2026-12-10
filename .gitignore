@@ -26,3 +26,8 @@ __pycache__/
 
 # Node modules (if any)
 node_modules/
+
+# Generated app mount symlinks (created by gakkou-core/scripts/sync-apps.mjs).
+# They embed an absolute path, so committing them only works on one machine.
+/gakkou-core/src/routes/app/*
+!/gakkou-core/src/routes/app/[appId]

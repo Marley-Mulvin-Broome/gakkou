@@ -27,9 +27,9 @@ Introduce the topic with clear, simple explanations aimed at a middle school lev
 Pause and ask the user: *"Any questions so far?"* Let the user ask clarifying questions. Answer them conversationally. Do NOT proceed until the user signals readiness.
 
 ### Step 3: Knowledge Check
-Present questions that test understanding of the material just taught. **4-6 is the default, not a cap.** Adjust the count to the topic and the user's preference:
-- **More questions (7-10)** for broad factual material, many discrete items, or exam-style coverage.
-- **Fewer questions (3-5)** for a single deep concept, a subtle distinction, or when the user wants a quick check.
+Present questions that test understanding of the material just taught. **There is no fixed count** — pick the number that actually tests this lesson, and say why if it's unusual:
+- A tiny vocabulary lesson may need 3.
+- A lesson with many discrete facts may need 8-10.
 - If the user asks for more or fewer, follow their request.
 
 Mix formats:
@@ -38,6 +38,8 @@ Mix formats:
 - Identifying the case that breaks a rule
 - Short reasoning questions
 - Applied/scenario questions
+- **Explain it back (Feynman style)** — "explain X to someone who has never heard of it, in 2-3 sentences." Grade on whether the explanation is *correct and complete*, not on wording. This catches memorised phrases that hide a broken mental model better than any multiple choice.
+- **Teach the tourist** — for applied/field topics, "a guest asks you ______. Answer them out loud." Forces the learner to produce the language, not just recognise it.
 
 Number the questions clearly (Q1, Q2, etc.).
 
@@ -201,7 +203,7 @@ A session might look like:
 0. **Pre-Test**: *"Before we start — write down in 30 seconds what you think a 'proposition' is, from anything you've heard."* User attempts a definition. No correction yet.
 1. **Teach**: Introduce atomic sentences, 5 connectives (¬, ∧, ∨, →, ↔), and truth tables. Use table format. Motivate → with the "promise" analogy.
 2. **Clarify**: User asks about → false case. Confirm their understanding, add terminology ("vacuous truth").
-3. **Knowledge check**: 5 questions testing connectives, truth table evaluation, and symbolic translation.
+3. **Knowledge check**: a handful of questions testing connectives, truth table evaluation, and symbolic translation — plus one "explain implication to a friend" prompt.
 4. **Feedback**: Grade each answer. Point out the De Morgan's mistake in Q4.
 5. **Decision**: User chooses "move on."
 6. **Anki**: Propose 7-9 cards (notations, truth table rules, De Morgan, practice). Get approval, check duplicates, create, confirm IDs.
